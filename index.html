@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Core 1000 - English Mastery</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+        
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background-color: black; 
+            color: white; 
+            margin: 0; 
+            overflow: hidden; 
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .preserve-3d { transform-style: preserve-3d; }
+        .backface-hidden { backface-visibility: hidden; }
+        .rotate-y-180 { transform: rotateY(180deg); }
+
+        /* Animação suave de entrada */
+        .fade-in-up {
+            animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Scrollbar invisível */
+        ::-webkit-scrollbar { display: none; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useCallback } = React;
+
+        // Componente de Ícone para funcionar no browser
+        const Icon = ({ name, size = 24, className = "" }) => {
+            useEffect(() => {
+                if (window.lucide) window.lucide.createIcons();
+            }, [name]);
+            return <i data-lucide={name} style={{ width: size, height: size }} className={className}></i>;
+        };
+
+        const App = () => {
+            const [view, setView] = useState('home');
+            const [currentIndex, setCurrentIndex] = useState(0);
+            const [isFlipped, setIsFlipped] = useState(false);
+            const [learnedCount, setLearnedCount] = useState(124);
+            const [direction, setDirection] = useState(null);
+
+            // Conteúdo Expandido (As primeiras palavras do Core 1000)
+            const wordBank = [
+                { word: 'The', translation: 'O, A, Os, As', example: 'The sun is very bright today.' },
+                { word: 'Be', translation: 'Ser, Estar', example: 'I want to be your friend.' },
+                { word: 'To', translation: 'Para, A (direção)', example: 'I am going to the store.' },
+                { word: 'Of', translation: 'De', example: 'A cup of tea.' },
+                { word: 'And', translation: 'E', example: 'I like coffee and tea.' },
+                { word: 'Have', translation: 'Ter', example: 'I have a big family.' },
+                { word: 'In', translation: 'Em, Dentro', example: 'It is in the box.' },
+                { word: 'That', translation: 'Que, Aquele', example: 'I believe that you can do it.' },
+                { word: 'Get', translation: 'Pegar, Obter', example: 'I need to get some water.' },
+                { word: 'Go', translation: 'Ir', example: 'Let\'s go home now.' }
+            ];
+
+            const speak = useCallback((text) => {
+                if ('speechSynthesis' in window) {
+                    window.speechSynthesis.cancel();
+                    const utterance = new SpeechSynthesisUtterance(text);
+                    utterance.lang = 'en-US';
+                    utterance.rate = 0.9;
+                    window.speechSynthesis.speak(utterance);
+                }
+            }, []);
+
+            const handleNext = (known) => {
+                setDirection(known ? 'right' : 'left');
+                
+                setTimeout(() => {
+                    if (known) setLearnedCount(prev => prev + 1);
+                    setIsFlipped(false);
+                    setDirection(null);
+                    
+                    if (currentIndex < wordBank.length - 1) {
+                        setCurrentIndex(currentIndex + 1);
+                    } else {
+                        setView('home');
+                        setCurrentIndex(0);
+                    }
+                }, 300);
+            };
+
+            const ProgressCircle = ({ current, total }) => {
+                const percentage = Math.round((current / total) * 100);
+                return (
+                    <div className="relative flex items-center justify-center w-32 h-32">
+                        <svg className="w-full h-full transform -rotate-90">
+                            <circle cx="64" cy="64" r="58" stroke="currentColor" strokeWidth="8" fill="transparent" className="text-gray-800" />
+                            <circle
+                                cx="64" cy="64" r="58" stroke="currentColor" strokeWidth="8" fill="transparent"
+                                strokeDasharray="364.4"
+                                strokeDashoffset={364.4 - (364.4 * percentage) / 100}
+                                className="text-indigo-500 transition-all duration-1000 ease-out"
+                            />
+                        </svg>
+                        <div className="absolute flex flex-col items-center">
+                            <span className="text-2xl font-bold text-white">{current}</span>
+                            <span className="text-[10px] text-gray-500 font-medium">de {total}</span>
+                        </div>
+                    </div>
+                );
+            };
+
+            return (
+                <div className="min-h-screen bg-black flex justify-center overflow-hidden">
+                    {/* Mobile Frame - Mantendo o design original */}
+                    <div className="w-full max-w-md bg-[#0a0a0a] min-h-screen relative flex flex-col shadow-2xl border-x border-gray-900/50">
+                        
+                        {/* Header */}
+                        <header className="p-6 flex justify-between items-center bg-[#0a0a0a]/80 backdrop-blur-md sticky top-0 z-50">
+                            <div>
+                                <h1 className="text-xl font-black bg-gradient-to-r from-indigo-400 to-purple-400 bg-clip-text text-transparent tracking-tighter">Core 1000</h1>
+                                <p className="text-[9px] text-gray-500 tracking-[0.2em] uppercase font-bold">The path to fluency</p>
+                            </div>
+                            <button className="p-2.5 bg-gray-900 rounded-2xl text-gray-400 border border-gray-800">
+                                <Icon name="settings" size={18} />
+                            </button>
+                        </header>
+
+                        {/* Content Area */}
+                        <main className="flex-1 px-6 pb-28 pt-4 overflow-y-auto">
+                            
+                            {view === 'home' && (
+                                <div className="space-y-8 fade-in-up">
+                                    <section className="bg-gradient-to-br from-gray-900 to-black p-6 rounded-[2.5rem] border border-gray-800 flex items-center justify-between shadow-2xl">
+                                        <div>
+                                            <h2 className="text-lg font-bold text-white mb-1">Seu Progresso</h2>
+                                            <p className="text-sm text-gray-400 mb-4">Quase lá!</p>
+                                            <button 
+                                                onClick={() => setView('learn')}
+                                                className="bg-indigo-600 hover:bg-indigo-500 text-white px-6 py-2.5 rounded-2xl text-sm font-bold transition flex items-center gap-2 shadow-lg shadow-indigo-500/20 active:scale-95"
+                                            >
+                                                Estudar Agora <Icon name="chevron-right" size={16} />
+                                            </button>
+                                        </div>
+                                        <ProgressCircle current={learnedCount} total={1000} />
+                                    </section>
+
+                                    <div className="grid grid-cols-2 gap-4">
+                                        {[
+                                            { label: 'Essenciais', count: '500', icon: 'star', color: 'text-yellow-500' },
+                                            { label: 'Ações', count: '200', icon: 'zap', color: 'text-green-500' },
+                                            { label: 'Lugares', count: '150', icon: 'map-pin', color: 'text-blue-500' },
+                                            { label: 'Pessoas', count: '150', icon: 'users', color: 'text-purple-500' }
+                                        ].map((cat, i) => (
+                                            <div key={i} className="bg-gray-900/50 p-5 rounded-[2rem] border border-gray-800/50 hover:border-gray-700 transition cursor-pointer">
+                                                <Icon name={cat.icon} size={20} className={`${cat.color} mb-3`} />
+                                                <p className="font-bold text-white text-sm">{cat.label}</p>
+                                                <p className="text-[10px] text-gray-500 font-medium">{cat.count} palavras</p>
+                                            </div>
+                                        ))}
+                                    </div>
+
+                                    <section className="bg-indigo-600 p-6 rounded-[2.5rem] text-white shadow-xl relative overflow-hidden group">
+                                        <div className="relative z-10">
+                                            <h3 className="text-lg font-bold mb-2 leading-tight">Desbloqueie o<br/>Potencial Máximo</h3>
+                                            <p className="text-xs text-indigo-100 mb-5 opacity-80">Aprenda 5x mais rápido com revisão inteligente e áudio.</p>
+                                            <button 
+                                                onClick={() => setView('pricing')}
+                                                className="w-full bg-white text-indigo-600 py-3.5 rounded-2xl font-bold text-sm shadow-xl active:scale-95 transition"
+                                            >
+                                                Ver Planos de Assinatura
+                                            </button>
+                                        </div>
+                                        <div className="absolute -right-4 -bottom-4 opacity-10 group-hover:scale-110 transition-transform duration-700">
+                                            <Icon name="award" size={140} />
+                                        </div>
+                                    </section>
+                                </div>
+                            )}
+
+                            {view === 'learn' && (
+                                <div className="py-4 flex flex-col items-center h-full">
+                                    <div className="w-full flex justify-between items-center mb-10">
+                                        <button onClick={() => setView('home')} className="text-gray-500 text-[10px] font-black uppercase tracking-widest">Sair</button>
+                                        <div className="h-1.5 flex-1 mx-6 bg-gray-900 rounded-full overflow-hidden">
+                                            <div 
+                                                className="h-full bg-indigo-500 shadow-[0_0_15px_rgba(99,102,241,0.5)] transition-all duration-500" 
+                                                style={{width: `${((currentIndex + 1) / wordBank.length) * 100}%`}}
+                                            ></div>
+                                        </div>
+                                        <span className="text-gray-500 text-[10px] font-mono">{currentIndex + 1}/{wordBank.length}</span>
+                                    </div>
+
+                                    {/* Flashcard - O CORAÇÃO DO DESIGN ORIGINAL */}
+                                    <div 
+                                        className={`w-full aspect-[4/5] relative cursor-pointer transition-all duration-500 preserve-3d 
+                                            ${isFlipped ? 'rotate-y-180' : ''} 
+                                            ${direction === 'left' ? '-translate-x-[150%] opacity-0 rotate-[-10deg]' : ''}
+                                            ${direction === 'right' ? 'translate-x-[150%] opacity-0 rotate-[10deg]' : ''}
+                                        `}
+                                        onClick={() => {
+                                            setIsFlipped(!isFlipped);
+                                            speak(isFlipped ? wordBank[currentIndex].word : wordBank[currentIndex].example);
+                                        }}
+                                        style={{perspective: '1200px'}}
+                                    >
+                                        {/* Frente */}
+                                        <div className={`absolute inset-0 bg-gray-900 border border-gray-800 rounded-[3rem] flex flex-col items-center justify-center p-10 shadow-2xl backface-hidden transition-opacity duration-300 ${isFlipped ? 'opacity-0' : 'opacity-100'}`}>
+                                            <span className="text-indigo-400 text-[10px] font-black uppercase tracking-[0.3em] mb-10">English Word</span>
+                                            <h2 className="text-6xl font-black text-white mb-8 text-center tracking-tighter">{wordBank[currentIndex].word}</h2>
+                                            <div className="p-5 bg-indigo-500/10 rounded-full text-indigo-500 active:scale-90 transition">
+                                                <Icon name="volume-2" size={32} />
+                                            </div>
+                                            <p className="mt-12 text-gray-600 text-[10px] font-bold uppercase tracking-widest animate-pulse">Toque para traduzir</p>
+                                        </div>
+
+                                        {/* Verso */}
+                                        <div 
+                                            className={`absolute inset-0 bg-indigo-600 border border-indigo-400/30 rounded-[3rem] flex flex-col items-center justify-center p-10 shadow-2xl backface-hidden transform rotate-y-180 ${isFlipped ? 'opacity-100' : 'opacity-0'}`}
+                                            style={{ transform: 'rotateY(180deg)' }}
+                                        >
+                                            <span className="text-white/60 text-[10px] font-black uppercase tracking-[0.3em] mb-6">Tradução</span>
+                                            <h2 className="text-4xl font-bold text-white mb-10 text-center tracking-tight">{wordBank[currentIndex].translation}</h2>
+                                            
+                                            <div className="w-full p-6 bg-black/20 rounded-[2rem] border border-white/10 relative">
+                                                <p className="text-white text-center text-lg font-medium leading-relaxed italic">
+                                                    "{wordBank[currentIndex].example}"
+                                                </p>
+                                                <button className="absolute -bottom-4 left-1/2 -translate-x-1/2 p-3 bg-white text-indigo-600 rounded-full shadow-lg">
+                                                    <Icon name="volume-2" size={18} />
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    {/* Action Buttons */}
+                                    <div className="mt-12 flex gap-10 w-full justify-center">
+                                        <button 
+                                            onClick={(e) => { e.stopPropagation(); handleNext(false); }}
+                                            className="flex flex-col items-center gap-3 group"
+                                        >
+                                            <div className="w-16 h-16 rounded-full border-2 border-gray-900 bg-gray-950 flex items-center justify-center text-gray-500 active:bg-red-500/10 active:border-red-500/50 active:text-red-500 transition-all duration-200">
+                                                <Icon name="rotate-ccw" size={24} />
+                                            </div>
+                                            <span className="text-[9px] font-black uppercase tracking-widest text-gray-600">Revisar</span>
+                                        </button>
+
+                                        <button 
+                                            onClick={(e) => { e.stopPropagation(); handleNext(true); }}
+                                            className="flex flex-col items-center gap-3 group"
+                                        >
+                                            <div className="w-16 h-16 rounded-full border-2 border-gray-900 bg-gray-950 flex items-center justify-center text-gray-500 active:bg-emerald-500/10 active:border-emerald-500/50 active:text-emerald-500 transition-all duration-200">
+                                                <Icon name="check" size={24} />
+                                            </div>
+                                            <span className="text-[9px] font-black uppercase tracking-widest text-gray-600">Eu sei</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            )}
+
+                            {view === 'pricing' && (
+                                <div className="py-4 fade-in-up">
+                                    <button onClick={() => setView('home')} className="text-gray-500 text-xs font-bold uppercase tracking-widest mb-8 flex items-center gap-2">
+                                        <Icon name="arrow-left" size={14} /> Voltar
+                                    </button>
+                                    <h2 className="text-4xl font-black text-white mb-3 tracking-tighter">Escolha o seu plano.</h2>
+                                    <p className="text-gray-400 text-sm mb-10 leading-relaxed">Invista no seu futuro. Aprenda as 1000 palavras essenciais para a fluência.</p>
+                                    
+                                    <div className="space-y-5">
+                                        <div className="p-6 rounded-[2.5rem] border border-gray-800 bg-gray-900/30">
+                                            <h3 className="text-xl font-bold text-white mb-2">Mensal</h3>
+                                            <div className="flex items-baseline gap-1 mb-6">
+                                                <span className="text-3xl font-black text-white">R$ 29,90</span>
+                                                <span className="text-gray-500 text-sm">/mês</span>
+                                            </div>
+                                            <button className="w-full py-4 rounded-2xl font-bold bg-gray-800 text-white hover:bg-gray-700 active:scale-95 transition">Começar Teste</button>
+                                        </div>
+
+                                        <div className="p-8 rounded-[2.5rem] border-2 border-indigo-500 bg-indigo-500/5 relative overflow-hidden shadow-[0_20px_40px_rgba(79,70,229,0.15)]">
+                                            <div className="absolute top-0 right-0 bg-indigo-500 text-white text-[10px] px-5 py-1.5 font-black rounded-bl-2xl uppercase tracking-widest">Recomendado</div>
+                                            <h3 className="text-xl font-bold text-white mb-2 font-black">Anual</h3>
+                                            <div className="flex items-baseline gap-1 mb-1">
+                                                <span className="text-4xl font-black text-white">R$ 16,65</span>
+                                                <span className="text-gray-500 text-sm">/mês</span>
+                                            </div>
+                                            <p className="text-indigo-400 text-[10px] font-black mb-8 uppercase tracking-widest">Cobrado anualmente (R$ 199,90)</p>
+                                            <button className="w-full py-4 rounded-2xl font-black bg-indigo-600 text-white hover:bg-indigo-500 transition shadow-xl active:scale-95">Assinar Agora</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            )}
+
+                        </main>
+
+                        {/* Bottom Navigation */}
+                        <nav className="absolute bottom-0 w-full bg-[#0a0a0a]/90 backdrop-blur-2xl border-t border-gray-900/50 flex justify-around items-center p-7 z-50">
+                            <button onClick={() => setView('home')} className={`transition-all duration-300 ${view === 'home' ? 'text-indigo-500 scale-110' : 'text-gray-600 hover:text-gray-400'}`}>
+                                <Icon name="home" size={24} />
+                            </button>
+                            <button onClick={() => setView('learn')} className={`transition-all duration-300 ${view === 'learn' ? 'text-indigo-500 scale-110' : 'text-gray-600 hover:text-gray-400'}`}>
+                                <Icon name="book-open" size={24} />
+                            </button>
+                            <button className="text-gray-600 hover:text-gray-400 transition-all">
+                                <Icon name="bar-chart-2" size={24} />
+                            </button>
+                            <button onClick={() => setView('pricing')} className={`transition-all duration-300 ${view === 'pricing' ? 'text-indigo-500 scale-110' : 'text-gray-600 hover:text-gray-400'}`}>
+                                <Icon name="user" size={24} />
+                            </button>
+                        </nav>
+
+                    </div>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
